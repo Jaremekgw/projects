@@ -525,8 +525,8 @@ void wiznet_gpio_irq_handler(uint gpio, uint32_t events)
     //         if (sn_ir & Sn_IR_RECV) {
                 getsockopt(sock_num, SO_RECVBUF, &recv_len);
                 if (recv_len) {
-                    //if (recv_len > UDP_RX_BUF_SZ)
-                    //    recv_len = UDP_RX_BUF_SZ;
+                    if (recv_len > UDP_RX_BUF_SZ)
+                        recv_len = UDP_RX_BUF_SZ;
     
                     ret = recvfrom(sock_num,
                                    udp_rx_ring_buf[udp_ring_idx],
@@ -739,11 +739,11 @@ int32_t ddp_loop(void) {
 
 static void ddp_copy_payload(const uint8_t *payload, uint32_t offset, uint32_t length)
 {
-    uint32_t in, out;
-
-    for(in = 0, out = offset; in < length; in++, out++) {
-        ddp_buf_frame[out] = payload[in];
-    }
+    if (!ddp_buf_frame || offset >= ddp_buf_size)
+        return;
+    if (length > (uint32_t)ddp_buf_size - offset)
+        length = (uint32_t)ddp_buf_size - offset;
+    memcpy(ddp_buf_frame + offset, payload, length);
 
     // uint32_t led_start = offset / NUM_CHANNELS;
     // uint32_t led_end   = (offset + length) / NUM_CHANNELS;

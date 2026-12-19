@@ -87,9 +87,9 @@
  * Configuration for WS2805 LED strip
  */
 #define NUM_CHANNELS        5   // 3 for RGB, 4 for RGBW, 5 for RGBCCT (WS2805)
-#define NUM_PIXELS          39  // 40  number of pixels per strip, steps: 1-14=55px; 15-16=57px
-#define NUM_STRIPS          7  // number of parallel strips being driven - later cnange to 7
-#define WS2815_PIN_BASE     0   // first GPIO of 16 used for parallel output
+#define NUM_PIXELS          39  // addressable pixels per strip
+#define NUM_STRIPS          7   // number of sequentially updated strips
+#define WS2815_PIN_BASE     0   // first GPIO in the contiguous data-pin range
 
 /*
     Red     - 0,72 A per line

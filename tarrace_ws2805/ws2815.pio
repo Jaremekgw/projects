@@ -8,13 +8,11 @@
 .program ws2815
 .side_set 1
 
-; The following constants are selected for broad compatibility with WS2815
-; (12V supply) LEDs. Other constants may support higher bandwidths for
-; specific LEDs, such as (7,10,8) for WS2812B LEDs.
-
-.define public T1 1
-.define public T2 1
-.define public T3 1
+; WS2805: 25 cycles per bit at 20 MHz (800 kbit/s).
+; T0H=300ns, T1H=600ns, T0L=950ns, T1L=650ns.
+.define public T1 6
+.define public T2 6
+.define public T3 13
 
 .lang_opt python sideset_init = pico.PIO.OUT_HIGH
 .lang_opt python out_init     = pico.PIO.OUT_HIGH
@@ -33,16 +31,17 @@ do_zero:
 % c-sdk {
 #include "hardware/clocks.h"
 
-// num_channels: number of 8-bit colour channels per pixel
-// (3=RGB, 4=RGBW, 5=RGBCCT/WS2805). Pass NUM_CHANNELS from config.h.
+// FIFO words contain one channel byte in bits 31..24. Pulling after eight
+// bits supports 4- and 5-channel pixels without a 40-bit FIFO word.
 static inline void ws2815_program_init(PIO pio, uint sm, uint offset, uint pin, float freq, uint num_channels) {
-
+    hard_assert(num_channels >= 3 && num_channels <= 5);
+    pio_sm_set_enabled(pio, sm, false);
     pio_gpio_init(pio, pin);
     pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
 
     pio_sm_config c = ws2815_program_get_default_config(offset);
     sm_config_set_sideset_pins(&c, pin);
-    sm_config_set_out_shift(&c, false, true, num_channels * 8);
+    sm_config_set_out_shift(&c, false, true, 8);
     sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
 
     uint cycles_per_bit = ws2815_T1 + ws2815_T2 + ws2815_T3;

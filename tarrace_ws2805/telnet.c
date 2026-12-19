@@ -16,7 +16,7 @@
 // #include "wizchip_spi.h"
 #include "pico/bootrom.h"
 #include "telnet.h"
-#include "ws2815_control_dma_parallel.h"
+#include "ws2805_control_dma.h"
 #include "config.h"
 #include "partition.h"
 #include "flash_cfg.h"
@@ -48,6 +48,8 @@ const char *help_msg =
 #endif
 "    Colour indices toggle channels; higher values select auto mode\r\n"
 "  get    \t\t- Get current pattern index\r\n"
+"  frame  \t\t- Show framebuffer and DMA diagnostics\r\n"
+"  test red64|snake64|snakeff|first|others|synced|stagger\r\n"
 "  time   \t\t- Show timing statistics (min/max execution)\r\n"
 "  status \t\t- Show system analog and digital state\r\n"
 "  load   \t\t- Load config from flash - for debug\r\n"
@@ -90,7 +92,7 @@ uint8_t cli_buf_rx[CLI_BUF_RX_SIZE];
 
 
 void telnet_greeting(uint8_t sn, const uint8_t *client_ip) {
-    char msg[256];
+    char msg[320];
 
     snprintf(msg, sizeof(msg), cli_greeting, PROJECT_NAME, FW_VERSION,
         client_ip[0], client_ip[1], client_ip[2], client_ip[3]);
@@ -225,6 +227,34 @@ void cmd_config_set_dns(int sn, uint8_t *dns) {
     }
 
 
+    // else if (strcmp(cmd, "frame") == 0) {
+    //     char msg[384];
+    //     ws2805_frame_diagnostics(msg, sizeof(msg));
+    //     cli_flush(sn, msg);
+    // }
+    // else if (strncmp(cmd, "test ", 5) == 0) {
+    //     uint8_t test;
+    //     if (strcmp(cmd + 5, "red64") == 0)
+    //         test = 0;
+    //     else if (strcmp(cmd + 5, "snake64") == 0)
+    //         test = 1;
+    //     else if (strcmp(cmd + 5, "snakeff") == 0)
+    //         test = 2;
+    //     else if (strcmp(cmd + 5, "first") == 0)
+    //         test = 3;
+    //     else if (strcmp(cmd + 5, "others") == 0)
+    //         test = 4;
+    //     else if (strcmp(cmd + 5, "synced") == 0)
+    //         test = 5;
+    //     else if (strcmp(cmd + 5, "stagger") == 0)
+    //         test = 6;
+    //     else {
+    //         cli_flush(sn, "Usage: test red64|snake64|snakeff|first|others|synced|stagger\r\n");
+    //         return;
+    //     }
+    //     ws2805_test_frame(test);
+    //     cli_flush(sn, "Diagnostic frame queued\r\n");
+    // }
     else if (strncmp(cmd, "set", 3) == 0) {
         int pattern = -1;
         uint8_t ret_pattern;

@@ -12,7 +12,7 @@
 #include "loopback.h"
 #include "config.h"
 #include "network.h"
-#include "ws2815_control_dma_parallel.h"
+#include "ws2805_control_dma.h"
 #include "wizchip_custom.h"
 #include "led_pattern.h"
 #include "efu_update.h"
@@ -38,26 +38,21 @@ bool timer_callback() {
 
 // DDP variables
 //                            (NUM_STRIPS*NUM_PIXELS*NUM_CHANNELS)
-#define DDP_DATA_BUF_SIZE     (NUM_PIXELS*NUM_CHANNELS)  // clamp to your RAM
+#define DDP_DATA_BUF_SIZE     (NUM_STRIPS * NUM_PIXELS * NUM_CHANNELS)
 uint8_t ddp_buf_frame[DDP_DATA_BUF_SIZE]; // buffer for receiving DDP packets
 // uint8_t rx_fb[NUM_STRIPS*NUM_PIXELS*NUM_CHANNELS]; // flat rx buffer for UDP DDP packets
 
-void run_periodically_ws2815_tasks(void) {
-    static uint32_t last_tmr_loop = 0;
+void run_periodically_ws2805_tasks(void) {
     static uint32_t last_tmr_patt = 0;
-    uint32_t period_loop = 2;   // ms
     uint32_t period_patt = 20;  // ms
 
     // Create pattern, in the loop every 20 ms
     if (tmr_ms_tick - last_tmr_patt >= period_patt) {
         last_tmr_patt += period_patt;
-        ws2815_pattern_loop(period_patt);
+        ws2805_pattern_loop(period_patt);
     }
-    // Check WS2815 update loop every 2 ms
-    if (tmr_ms_tick - last_tmr_loop >= period_loop) {
-        last_tmr_loop += period_loop;
-        ws2815_loop(period_loop);
-    }
+    // Poll every main-loop iteration so DMA and latch transitions are prompt.
+    ws2805_poll();
 }
 
 
@@ -83,7 +78,7 @@ int main() {
     udp_ddp_init(UDP_DDP_SOCKET, UDP_DDP_PORT, ddp_buf_frame, DDP_DATA_BUF_SIZE);
 
     // --- LED driver init ---
-    ws2815_init(); // Initialize WS2815 LED control
+    ws2805_init(); // Initialize sequential WS2805 LED control
 
     // Create repeating timer with 1 ms interval
     if (!add_repeating_timer_ms(1, timer_callback, NULL, &timer)) {
@@ -114,7 +109,7 @@ int main() {
         ddp_loop();
   
         // Manage ws2815 loop control
-        run_periodically_ws2815_tasks();    // ws2815_loop();
+        run_periodically_ws2805_tasks();
 
         tight_loop_contents(); // yield to SDK
     }
