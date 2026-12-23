@@ -590,21 +590,17 @@ void pattern_breath(uint32_t *buffer, uint32_t pixels, int dir) {
  * 
  */
 static inline uint32_t hsv_wheel(uint8_t pos) {
-    pos = 255 - pos;
-    uint8_t neg;
+    pos = (uint8_t)(255 - pos);
 
     if (pos < 85) {
-        neg = 255 - pos;
-        return urgb_u32(neg * 3, 0, pos * 3);
+        return urgb_u32((uint8_t)(255 - pos * 3), 0, (uint8_t)(pos * 3));
     }
     if (pos < 170) {
-        pos -= 85;
-        neg = 255 - pos;
-        return urgb_u32(0, pos * 3, neg * 3);
+        pos = (uint8_t)(pos - 85);
+        return urgb_u32(0, (uint8_t)(pos * 3), (uint8_t)(255 - pos * 3));
     }
-    pos -= 170;
-    neg = 255 - pos;
-    return urgb_u32(pos * 3, neg * 3, 0);
+    pos = (uint8_t)(pos - 170);
+    return urgb_u32((uint8_t)(pos * 3), (uint8_t)(255 - pos * 3), 0);
 }
 
 void pattern_rainbow(uint32_t *buffer, uint32_t pixels, int dir) {
@@ -678,7 +674,7 @@ void pattern_chase(uint32_t *buffer, uint32_t pixels, int dir) {
         //int d = i - pos;
         //if (d < 0) d = -d;
 
-        int v = (typeof(v))((delta < 10) ? ((255 - delta) * 25) : 0);
+        int v = (typeof(v))((delta < 10) ? (255 - delta * 25) : 0);
         *buffer++ = urgb_u32((uint8_t)v, 0, 0);
     }
 
@@ -1445,16 +1441,10 @@ void pattern_global_color_fade(uint32_t *buffer,
     // pos: 0..255
     uint16_t t8 = pos;
 
-    uint16_t r = (uint16_t)((to.r - from.r) * t8);
-    r >>= 8;
-    r += from.r;
+    uint16_t r = lerp_u8(from.r, to.r, (uint8_t)t8);
 
-    uint16_t g = (uint16_t)((to.g - from.g) * t8);
-    g >>= 8;
-    g += from.g;
-    uint16_t b = (uint16_t)((to.b - from.b) * t8);
-    b >>= 8;
-    b += from.b;
+    uint16_t g = lerp_u8(from.g, to.g, (uint8_t)t8);
+    uint16_t b = lerp_u8(from.b, to.b, (uint8_t)t8);
 
     for (uint32_t i = 0; i < pixels; ++i)
         buffer[i] = urgb_u32((uint8_t)r, (uint8_t)g, (uint8_t)b);
@@ -1565,17 +1555,11 @@ void pattern_cluster_color_fade(uint32_t *buffer,
     for (int i = 0; i < MAX_CLUSTERS; ++i) {
         uint8_t t8 = cl[i].pos;
 
-        uint16_t r0 = (uint16_t)((cl[i].to.r - cl[i].from.r) * t8);
-        r0 >>= 8;
-        r0 += cl[i].from.r;
+        uint16_t r0 = lerp_u8(cl[i].from.r, cl[i].to.r, (uint8_t)t8);
 
-        uint16_t g0 = (uint16_t)((cl[i].to.g - cl[i].from.g) * t8);
-        g0 >>= 8;
-        g0 += cl[i].from.g;
+        uint16_t g0 = lerp_u8(cl[i].from.g, cl[i].to.g, (uint8_t)t8);
 
-        uint16_t b0 = (uint16_t)((cl[i].to.b - cl[i].from.b) * t8);
-        b0 >>= 8;
-        b0 += cl[i].from.b;
+        uint16_t b0 = lerp_u8(cl[i].from.b, cl[i].to.b, (uint8_t)t8);
 
         // breathing envelope
         uint16_t br = cl[i].breath;
@@ -1712,17 +1696,11 @@ void pattern_fade_show(uint32_t *buffer,
     // pos: 0..255
     uint16_t t8 = pos;
 
-    uint16_t r = (uint16_t)((to.r - from.r) * t8);
-    r >>= 8;
-    r += from.r;
+    uint16_t r = lerp_u8(from.r, to.r, (uint8_t)t8);
 
-    uint16_t g = (uint16_t)((to.g - from.g) * t8);
-    g >>= 8;
-    g += from.g;
+    uint16_t g = lerp_u8(from.g, to.g, (uint8_t)t8);
 
-    uint16_t b = (uint16_t)((to.b - from.b) * t8);
-    b >>= 8;
-    b += from.b;
+    uint16_t b = lerp_u8(from.b, to.b, (uint8_t)t8);
 
     for (uint32_t i = 0; i < pixels; ++i)
         buffer[i] = urgb_u32((uint8_t)r, (uint8_t)g, (uint8_t)b);

@@ -45,7 +45,7 @@ static inline void ws2815_program_init(PIO pio, uint sm, uint offset, uint pin, 
     sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
 
     uint16_t cycles_per_bit = ws2815_T1 + ws2815_T2 + ws2815_T3;
-    float div = (float)(clock_get_hz(clk_sys) / ((uint16_t)freq * cycles_per_bit));
+    float div = (float)clock_get_hz(clk_sys) / (freq * (float)cycles_per_bit);
     sm_config_set_clkdiv(&c, div);
 
     pio_sm_init(pio, sm, offset, &c);
@@ -82,7 +82,7 @@ static inline void ws2815_parallel_program_init(PIO pio, uint sm, uint offset, u
     sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
 
     uint16_t cycles_per_bit = ws2815_parallel_T1 + ws2815_parallel_T2 + ws2815_parallel_T3;
-    float div = (float)(clock_get_hz(clk_sys) / ((uint16_t)freq * cycles_per_bit));
+    float div = (float)clock_get_hz(clk_sys) / (freq * (float)cycles_per_bit);
     sm_config_set_clkdiv(&c, div);
 
     pio_sm_init(pio, sm, offset, &c);
