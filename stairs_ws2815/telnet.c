@@ -16,7 +16,7 @@
 // #include "wizchip_spi.h"
 #include "pico/bootrom.h"
 #include "telnet.h"
-#include "ws2815_control_dma_parallel.h"
+#include "ws2815_control_dma_seq.h"
 #include "config.h"
 #include "partition.h"
 #include "flash_cfg.h"
@@ -37,6 +37,7 @@ const char *help_msg =
 "  info   \t\t- Display board and firmware information\r\n"
 "  set [p]\t\t- Set active LED/pattern index to value [p]\r\n"
 "  get    \t\t- Get current pattern index\r\n"
+"  frame  \t\t- Show sequential output diagnostics\r\n"
 "  time   \t\t- Show timing statistics (min/max execution)\r\n"
 "  status \t\t- Show system analog and digital state\r\n"
 "  on     \t\t- Enable outputs\r\n"
@@ -216,6 +217,11 @@ void cmd_config_set_dns(int sn, uint8_t *dns) {
     }
 
 
+    else if (strcmp(cmd, "frame") == 0) {
+        char msg[192];
+        ws2815_frame_diagnostics(msg, sizeof(msg));
+        cli_flush(sn, msg);
+    }
     else if (strncmp(cmd, "set", 3) == 0) {
         int pattern = -1;
         uint8_t ret_pattern;

@@ -29,7 +29,7 @@ const struct {
     pattern pat;
     const char *name;
 } pattern_table[] = {
-        {pattern_breath,  "Snake 1"},       // 1 ok
+        {pattern_calib200,  "Calib 200"},       // 1 ok
         {pattern_rainbow,  "Snake 1"},      // 2 ok
         {pattern_color_wipe,  "Snake 1"},   // 3 like train - weak - wykasowac
         {pattern_twinkle,  "Snake 1"},      // 4 sparkles

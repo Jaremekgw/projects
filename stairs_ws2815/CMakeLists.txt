@@ -11,7 +11,7 @@ pico_generate_pio_header(${TARGET_NAME}
 
 target_sources(${TARGET_NAME} PRIVATE
         main.c
-        ws2815_control_dma_parallel.c
+        ws2815_control_dma_seq.c
         # network.c
         # wizchip_custom.c
         led_pattern.c
