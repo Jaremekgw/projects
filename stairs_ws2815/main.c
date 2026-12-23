@@ -12,7 +12,7 @@
 #include "loopback.h"
 #include "config.h"
 #include "network.h"
-#include "ws2815_control_dma_parallel.h"
+#include "ws2815_control_dma_seq.h"
 #include "wizchip_custom.h"
 #include "led_pattern.h"
 #include "efu_update.h"
@@ -43,9 +43,7 @@ uint8_t ddp_buf_frame[DDP_DATA_BUF_SIZE]; // buffer for receiving DDP packets
 // uint8_t rx_fb[NUM_STRIPS*NUM_PIXELS*NUM_CHANNELS]; // flat rx buffer for UDP DDP packets
 
 void run_periodically_ws2815_tasks(void) {
-    static uint32_t last_tmr_loop = 0;
     static uint32_t last_tmr_patt = 0;
-    uint32_t period_loop = 2;   // ms
     uint32_t period_patt = 20;  // ms
 
     // Create pattern, in the loop every 20 ms
@@ -53,11 +51,8 @@ void run_periodically_ws2815_tasks(void) {
         last_tmr_patt += period_patt;
         ws2815_pattern_loop(period_patt);
     }
-    // Check WS2815 update loop every 2 ms
-    if (tmr_ms_tick - last_tmr_loop >= period_loop) {
-        last_tmr_loop += period_loop;
-        ws2815_loop(period_loop);
-    }
+    // Poll each main-loop iteration for prompt DMA and latch transitions.
+    ws2815_poll();
 }
 
 
@@ -118,7 +113,7 @@ int main() {
         ddp_loop();
   
         // Manage ws2815 loop control
-        run_periodically_ws2815_tasks();    // ws2815_loop();
+        run_periodically_ws2815_tasks();
 
         tight_loop_contents(); // yield to SDK
     }

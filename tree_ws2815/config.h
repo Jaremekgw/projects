@@ -9,10 +9,19 @@
 #include "wizchip_conf.h"
 
 #define PROJECT_NAME "tree_ws2815"
-#define FW_VERSION "1.0.1"
+#define FW_VERSION "1.0.2"
+
+/**
+ * For 1.0.2 changed:
+ * - leds to 1000, 
+ * 
+ * 
+ */
 
 // MOD_VER_OUTDOOR_TREE_WS2815
 // #define OUTDOOR_TREE_WS2815
+// #define OUTDOOR_FENCE_WS2815
+
 
 
 
@@ -134,10 +143,12 @@
 #else
 
 // only if NUM_STRIPS = 1
-#ifdef OUTDOOR_TREE_WS2815
-#define NUM_PIXELS          409  // for outside leds
+#if defined(OUTDOOR_TREE_WS2815)
+#define NUM_PIXELS  409     // for outside LEDs
+#elif defined(OUTDOOR_FENCE_WS2815)
+#define NUM_PIXELS  800     // for the fence
 #else
-#define NUM_PIXELS          591     // for christmas tree
+#define NUM_PIXELS  591     // for the Christmas tree
 #endif  //  OUTDOOR_TREE_WS2815
 
 #endif  //  NUM_STRIPS > 1

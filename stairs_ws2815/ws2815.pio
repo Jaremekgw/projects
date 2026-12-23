@@ -8,13 +8,10 @@
 .program ws2815
 .side_set 1
 
-; The following constants are selected for broad compatibility with WS2815
-; (12V supply) LEDs. Other constants may support higher bandwidths for
-; specific LEDs, such as (7,10,8) for WS2812B LEDs.
-
-.define public T1 1
-.define public T2 1
-.define public T3 1
+; 25 cycles per bit at 20 MHz: 800 kbit/s, 300 ns / 600 ns high.
+.define public T1 6
+.define public T2 6
+.define public T3 13
 
 .lang_opt python sideset_init = pico.PIO.OUT_HIGH
 .lang_opt python out_init     = pico.PIO.OUT_HIGH
@@ -33,14 +30,15 @@ do_zero:
 % c-sdk {
 #include "hardware/clocks.h"
 
-static inline void ws2815_program_init(PIO pio, uint sm, uint offset, uint pin, float freq, bool rgbw) {
-
+// DMA supplies one channel byte in bits 31..24 of each FIFO word.
+static inline void ws2815_program_init(PIO pio, uint sm, uint offset, uint pin, float freq) {
+    pio_sm_set_enabled(pio, sm, false);
     pio_gpio_init(pio, pin);
     pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
 
     pio_sm_config c = ws2815_program_get_default_config(offset);
     sm_config_set_sideset_pins(&c, pin);
-    sm_config_set_out_shift(&c, false, true, rgbw ? 32 : 24);
+    sm_config_set_out_shift(&c, false, true, 8);
     sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
 
     uint16_t cycles_per_bit = ws2815_T1 + ws2815_T2 + ws2815_T3;

@@ -15,6 +15,12 @@
 
 #include "config.h"
 
+#if !defined(NUM_CHANNELS)
+#error NUM_CHANNELS not a macro
+#endif
+#if NUM_CHANNELS != 4 && NUM_CHANNELS != 5
+#error LED patterns require 4 or 5 channels
+#endif
 
 // dir == 1 ? "(forward)" : dir ? "(backward)" : "(still)" dir = [-1, 0, 1]
 static uint32_t t = 0;
@@ -139,40 +145,40 @@ void init_start_strips(void) {
 
 // Toggle one channel uniformly across the frame, preserving the other channels.
 // The first pixel determines whether the selected channel is currently on.
-static void toggle_channel(uint8_t *buffer, uint strips, uint pixels, uint channel) {
-    if (strips == 0 || pixels == 0)
-        return;
+// static void toggle_channel(uint8_t *buffer, uint strips, uint pixels, uint channel) {
+//     if (strips == 0 || pixels == 0)
+//         return;
 
-    uint8_t value = buffer[channel] ? 0 : 0xff;
-    for (uint y = 0; y < strips; ++y) {
-        for (uint x = 0; x < pixels; ++x)
-            buffer[(y * pixels + x) * NUM_CHANNELS + channel] = value;
-    }
-}
+//     uint8_t value = buffer[channel] ? 0 : 0xff;
+//     for (uint y = 0; y < strips; ++y) {
+//         for (uint x = 0; x < pixels; ++x)
+//             buffer[(y * pixels + x) * NUM_CHANNELS + channel] = value;
+//     }
+// }
 
-void pattern_red(uint8_t *buffer, uint strips, uint pixels) {
-    toggle_channel(buffer, strips, pixels, 0);
-}
+// void pattern_red(uint8_t *buffer, uint strips, uint pixels) {
+//     toggle_channel(buffer, strips, pixels, 0);
+// }
 
-void pattern_green(uint8_t *buffer, uint strips, uint pixels) {
-    toggle_channel(buffer, strips, pixels, 1);
-}
+// void pattern_green(uint8_t *buffer, uint strips, uint pixels) {
+//     toggle_channel(buffer, strips, pixels, 1);
+// }
 
-void pattern_blue(uint8_t *buffer, uint strips, uint pixels) {
-    toggle_channel(buffer, strips, pixels, 2);
-}
+// void pattern_blue(uint8_t *buffer, uint strips, uint pixels) {
+//     toggle_channel(buffer, strips, pixels, 2);
+// }
 
-#if NUM_CHANNELS >= 4
-void pattern_warm(uint8_t *buffer, uint strips, uint pixels) {
-    toggle_channel(buffer, strips, pixels, 3);
-}
-#endif
+// #if NUM_CHANNELS >= 4
+// void pattern_warm(uint8_t *buffer, uint strips, uint pixels) {
+//     toggle_channel(buffer, strips, pixels, 3);
+// }
+// #endif
 
-#if NUM_CHANNELS >= 5
-void pattern_cold(uint8_t *buffer, uint strips, uint pixels) {
-    toggle_channel(buffer, strips, pixels, 4);
-}
-#endif
+// #if NUM_CHANNELS >= 5
+// void pattern_cold(uint8_t *buffer, uint strips, uint pixels) {
+//     toggle_channel(buffer, strips, pixels, 4);
+// }
+// #endif
 
 #if NUM_CHANNELS == 5
 // These patterns run every 20 ms. Values are raw 8-bit channel levels, not
@@ -205,8 +211,11 @@ static uint8_t soft_trail(int32_t head, uint x, uint tail_pixels, uint peak) {
     return (uint8_t)(peak * (uint32_t)(tail - distance) / (uint32_t)tail);
 }
 
-// Crossfade warm -> cold -> warm in 24 s, with a 1 s offset per strip.
-// The two channel values always sum to 30, including at both endpoints.
+/**
+ * key: 7
+ * Crossfade warm -> cold -> warm in 24 s, with a 1 s offset per strip.
+ * The two channel values always sum to 30, including at both endpoints.
+ */
 void pattern_white_crossfade(uint8_t *buffer, uint strips, uint pixels) {
     static uint32_t frame;
     for (uint y = 0; y < strips; ++y) {
@@ -220,7 +229,10 @@ void pattern_white_crossfade(uint8_t *buffer, uint strips, uint pixels) {
     frame = (frame + 1u) % 1200u;
 }
 
-// A broad warm-to-blue/cold wave crosses a strip in 48 s.
+/**
+ * key: 8
+ * A broad warm-to-blue/cold wave crosses a strip in 48 s.
+ */
 void pattern_colour_tide(uint8_t *buffer, uint strips, uint pixels) {
     static uint32_t frame;
     for (uint y = 0; y < strips; ++y) {
@@ -236,7 +248,10 @@ void pattern_colour_tide(uint8_t *buffer, uint strips, uint pixels) {
     frame = (frame + 1u) % 2400u;
 }
 
-// A soft warm comet per strip, travelling at slightly different speeds.
+/**
+ * key: 9
+ * A soft warm comet per strip, travelling at slightly different speeds.
+ */
 void pattern_soft_comet(uint8_t *buffer, uint strips, uint pixels) {
     static uint32_t frame;
     const uint tail = 8;
@@ -252,8 +267,11 @@ void pattern_soft_comet(uint8_t *buffer, uint strips, uint pixels) {
     frame = (frame + 1u) % span;
 }
 
-// Two slowly fading points per strip. Each chooses a new position only when
-// its envelope reaches zero, so position changes never flash.
+/**
+ * Key: 10
+ * Two slowly fading points per strip. Each chooses a new position only when
+ * its envelope reaches zero, so position changes never flash.
+ */
 void pattern_fireflies(uint8_t *buffer, uint strips, uint pixels) {
     static uint32_t frame;
     if (pixels == 0)
@@ -279,7 +297,10 @@ void pattern_fireflies(uint8_t *buffer, uint strips, uint pixels) {
     ++frame;
 }
 
-// Two slow, spatially offset waves create gentle candle-like variation.
+/**
+ * Key: 11
+ * Two slow, spatially offset waves create gentle candle-like variation.
+ */
 void pattern_candlelight(uint8_t *buffer, uint strips, uint pixels) {
     static uint32_t frame;
     for (uint y = 0; y < strips; ++y) {
@@ -294,7 +315,10 @@ void pattern_candlelight(uint8_t *buffer, uint strips, uint pixels) {
     ++frame;
 }
 
-// Moving warm sunset gradient, slowly blended with blue/cold over 3 minutes.
+/**
+ * Key: 12
+ * Moving warm sunset gradient, slowly blended with blue/cold over 3 minutes.
+ */
 void pattern_sunset(uint8_t *buffer, uint strips, uint pixels) {
     static uint32_t frame;
     uint32_t night = triangle_wave(frame, 9000u);
@@ -314,7 +338,10 @@ void pattern_sunset(uint8_t *buffer, uint strips, uint pixels) {
     frame = (frame + 1u) % 9000u;
 }
 
-// Two dim blue/cold trails drift along each strip at different speeds.
+/**
+ * Key: 13
+ * Two dim blue/cold trails drift along each strip at different speeds.
+ */
 void pattern_slow_rain(uint8_t *buffer, uint strips, uint pixels) {
     static uint32_t frame;
     const uint tail = 5;
@@ -334,31 +361,62 @@ void pattern_slow_rain(uint8_t *buffer, uint strips, uint pixels) {
 }
 #endif
 
+/**
+ * Repeating 28-pixel snake and two-pixel gap. Brightness falls exponentially
+ * (linearly in log space) from 50% to 2% of the raw channel range.
+ */
 void pattern_snakes(uint8_t *buffer, uint strips, uint pixels) {
-    uint16_t y, x;
-    uint pos;
+    enum { SNAKE_LENGTH = 28, SNAKE_PERIOD = 30, COLOUR_CHANNELS = 5 };
+    static const uint8_t brightness[SNAKE_LENGTH] = {
+        128, 113, 100, 89, 79, 70, 62, 55, 49, 44, 39, 34, 30, 27,
+        24, 21, 19, 17, 15, 13, 12, 10, 9, 8, 7, 6, 6, 5
+    };
+    static const struct {
+        uint8_t position;
+        uint8_t colour[COLOUR_CHANNELS]; // R, G, B, warm, cold
+    } stops[] = {
+        { 0, {180,   0, 255,   0,   0}}, // violet head
+        { 5, {  0, 255, 255,   0,   0}}, // cyan
+        {11, {255, 100,   0,   0,   0}}, // orange
+        {16, {  0,   0,   0, 255,   0}}, // warm white
+#if NUM_CHANNELS >= 5
+        {22, {  0,   0,   0,   0, 255}}, // cold white
+#else
+        {22, {160, 200, 255,   0,   0}}, // approximate cold white with RGB
+#endif
+        {27, {  0,   0, 255,   0,   0}}  // blue tail
+    };
 
-    for ( y = 0; y < strips; ++y) {
-        pos = start_strip_pos[y];
+    for (uint y = 0; y < strips; ++y) {
+        uint phase = (start_strip_pos[y] + (t >> 6)) % SNAKE_PERIOD;
         current_strip_out = buffer + y * pixels * NUM_CHANNELS;
         for (uint i = 0; i < pixels; ++i) {
-            uint tmp = (uint)(t >> 1);
-            x = (typeof(x))((i + pos + tmp) % 64);
-            if (x < 10)
-                put_pixel(0xff, 0, 0, 0, 0);
-            else if (x >= 15 && x < 25)
-                put_pixel(0, 0xff, 0, 0, 0);
-            else if (x >= 30 && x < 40)
-                put_pixel(0, 0, 0xff, 0, 0);
-            else
+            uint x = (i + phase) % SNAKE_PERIOD;
+            if (x >= SNAKE_LENGTH) {
                 put_pixel(0, 0, 0, 0, 0);
+                continue;
+            }
+
+            uint segment = 0;
+            while (x > stops[segment + 1u].position)
+                ++segment;
+            uint distance = x - stops[segment].position;
+            uint span = stops[segment + 1u].position - stops[segment].position;
+            uint8_t colour[COLOUR_CHANNELS];
+            for (uint c = 0; c < COLOUR_CHANNELS; ++c) {
+                uint mixed = ((uint)stops[segment].colour[c] * (span - distance) +
+                              (uint)stops[segment + 1u].colour[c] * distance + span / 2u) / span;
+                colour[c] = (uint8_t)((mixed * brightness[x] + 127u) / 255u);
+            }
+            put_pixel(colour[0], colour[1], colour[2], colour[3], colour[4]);
         }
     }
-    int64_t tmp = (int64_t)t + (int64_t)dir;
-    t = (typeof(t))tmp;
+    t += dir;
 }
 
-
+/**
+ * key: 2
+ */
 void pattern_random(uint8_t *buffer, uint strips, uint pixels) {
     uint16_t y;
     uint8_t color, r, g, b, warm, cold, val;
@@ -371,7 +429,7 @@ void pattern_random(uint8_t *buffer, uint strips, uint pixels) {
         current_strip_out = buffer + y * pixels * NUM_CHANNELS;
         for (uint i = 0; i < pixels; ++i) {
             color = (typeof(color))(rand() % 0x20);
-            val = (typeof(val))(rand() % 256);
+            val = (typeof(val))(rand() % 80);       // changed from 256 range
             r = (color & 0x4) ? val : 0;
             g = (color & 0x2) ? val : 0;
             b = (color & 0x1) ? val : 0;
@@ -383,6 +441,9 @@ void pattern_random(uint8_t *buffer, uint strips, uint pixels) {
     }
 }
 
+/**
+ * key: 3
+ */
 void pattern_sparkle(uint8_t *buffer, uint strips, uint pixels) {
     static uint8_t flip = 0;
     if (++t % 2)
@@ -406,6 +467,9 @@ void pattern_sparkle(uint8_t *buffer, uint strips, uint pixels) {
     // t += dir;
 }
 
+/**
+ * key: 4
+ */
 void pattern_drop1(uint8_t *buffer, uint strips, uint pixels) {
     //uint max = 100; // let's not draw too much current!
     //t %= max;
@@ -446,6 +510,9 @@ void pattern_drop1(uint8_t *buffer, uint strips, uint pixels) {
     t = (typeof(t))tmp;
 }
 
+/**
+ * key: 5
+ */
 #define STRIP_LED_RANGE 15
 #define STRIP_LED_FACTOR (240 / STRIP_LED_RANGE)
 void pattern_solid(uint8_t *buffer, uint strips, uint pixels) {

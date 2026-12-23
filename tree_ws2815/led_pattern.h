@@ -19,7 +19,7 @@ void pattern_snakes3(uint32_t *buffer, uint32_t pixels, int dir);
 void pattern_snakes4(uint32_t *buffer, uint32_t pixels, int dir);
 void pattern_snakes5(uint32_t *buffer, uint32_t pixels, int dir);
 
-
+void pattern_calib200(uint32_t *buffer, uint32_t pixels, int dir);
 void pattern_breath(uint32_t *buffer, uint32_t pixels, int dir);
 void pattern_rainbow(uint32_t *buffer, uint32_t pixels, int dir);
 void pattern_color_wipe(uint32_t *buffer, uint32_t pixels, int dir);

@@ -105,8 +105,8 @@
  */
 #define NUM_CHANNELS        3   // 3 for RGB, or 4 for RGBW
 #define NUM_PIXELS          57  // number of pixels per strip, steps: 1-14=55px; 15-16=57px
-#define NUM_STRIPS          16  // number of parallel strips being driven
-#define WS2815_PIN_BASE     0   // first GPIO of 16 used for parallel output
+#define NUM_STRIPS          16  // number of sequentially updated strips
+#define WS2815_PIN_BASE     0   // first GPIO in the contiguous data-pin range
 
 #define _LOOPBACK_DEBUG_    // Enable LOOPBACK debug messages on USB
 #define _DDP_DEBUG_         // Enable DDP debug messages on USB

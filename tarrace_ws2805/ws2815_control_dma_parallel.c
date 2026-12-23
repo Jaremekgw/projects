@@ -61,6 +61,8 @@ static uintptr_t fragment_start[NUM_PIXELS * NUM_CHANNELS + 1];
 static struct semaphore reset_delay_complete_sem;
 // alarm handle for handling delay
 alarm_id_t reset_delay_alarm_id;
+static uint32_t dma_frames_started;
+static volatile uint32_t dma_frames_completed;
 
 int64_t reset_delay_complete(__unused alarm_id_t id, __unused void *user_data) {
     reset_delay_alarm_id = 0;
@@ -73,6 +75,7 @@ void __isr dma_complete_handler() {
     if (dma_hw->ints0 & DMA_CHANNEL_MASK) {
         // clear IRQ
         dma_hw->ints0 = DMA_CHANNEL_MASK;
+        ++dma_frames_completed;
         // when the dma is complete we start the reset delay timer
         if (reset_delay_alarm_id) cancel_alarm(reset_delay_alarm_id);
         reset_delay_alarm_id = add_alarm_in_us(400, reset_delay_complete, NULL, true);  // for ws2815 reset time is 280us
@@ -114,6 +117,7 @@ void output_strips_dma(value_bits_t *bits, uint value_length) {
         fragment_start[i] = (uintptr_t) bits[i].planes; // MSB first
     }
     fragment_start[value_length] = 0;
+    ++dma_frames_started;
     dma_channel_hw_addr(DMA_CB_CHANNEL)->al3_read_addr_trig = (uintptr_t) fragment_start;
 }
 
@@ -265,7 +269,7 @@ void ws2815_init(void) {
 
     // Set the nominal drive strength for all LED data outputs before enabling PIO.
     for (uint i = WS2815_PIN_BASE; i < WS2815_PIN_BASE + NUM_STRIPS; i++)
-        gpio_set_drive_strength(i, GPIO_DRIVE_STRENGTH_8MA);
+        gpio_set_drive_strength(i, GPIO_DRIVE_STRENGTH_12MA);
 
     ws2815_parallel_program_init(pio, sm, offset, WS2815_PIN_BASE, NUM_STRIPS, 800000);
 
@@ -402,8 +406,9 @@ void ws2815_loop(uint32_t period_ms) {
     ddp_update_framebuf = false;
     patern_update_framebuf = false;
 
-    // transform_strips(strips, count_of(strips), colors, NUM_PIXELS * NUM_CHANNELS);  // , brightness
-    transform_framebuf(framebuf, count_of(framebuf), colors, NUM_PIXELS * NUM_CHANNELS);
+    // DMA reads colors[] asynchronously; wait before rewriting its bit planes.
+    sem_acquire_blocking(&reset_delay_complete_sem);
+    transform_framebuf(framebuf, count_of(framebuf), colors, NUM_PIXELS);
 
     //for(int c=0; c<3; c++) {
     //    printf("Color:%d\n", c);
@@ -413,8 +418,7 @@ void ws2815_loop(uint32_t period_ms) {
     //}
     //printf("colors[0].planes[0]=0x%x colors[0].planes[1]=0x%x colors[0].planes[2]=0x%x\n\n", colors[0].planes[0], colors[0].planes[1], colors[0].planes[2]);
 
-    sem_acquire_blocking(&reset_delay_complete_sem);
-            // output_strips_dma(states[current], NUM_PIXELS * NUM_CHANNELS);
+    // output_strips_dma(states[current], NUM_PIXELS * NUM_CHANNELS);
     output_strips_dma(colors, NUM_PIXELS * NUM_CHANNELS);
     // output_plains_sm(pio, sm, colors, NUM_PIXELS * NUM_CHANNELS);
 

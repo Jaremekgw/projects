@@ -556,6 +556,24 @@ void pattern_snakes5(uint32_t *buffer, uint32_t pixels, int dir) {
 }
 
 /**
+ * Lit only every 200 led, up to 1000:
+ * 
+ * Lit leds: 200, 201,  400, 401,  600, 601, 800, 801, 1000
+ */
+void pattern_calib200(uint32_t *buffer, uint32_t pixels, int dir) {
+    uint32_t i;
+    const uint32_t color = urgb_u32(10, 10, 80);
+    (void)dir;
+
+    memset(buffer, 0, pixels * sizeof *buffer);
+
+    for (i = 199; i < pixels; i += 200) {
+        if (i < pixels) buffer[i] = color;
+        if (i + 1 < pixels) buffer[i] = color;
+    }
+}
+
+/**
  * Solid color with breathing (classic Christmas “soft glow”)
  * Variants:
  * (level, level, level) → white
