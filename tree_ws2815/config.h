@@ -18,9 +18,8 @@
  * 
  */
 
-// MOD_VER_OUTDOOR_TREE_WS2815
 // #define OUTDOOR_TREE_WS2815
-// #define OUTDOOR_FENCE_WS2815
+#define OUTDOOR_FENCE_WS2815
 
 
 
@@ -28,9 +27,9 @@
 /**
  * Pin connected to OE for TXB0108
  */
-#define OE_PIN 22
-#define OE_OFF false
-#define OE_ON true
+// #define OE_PIN 22
+// #define OE_OFF false
+// #define OE_ON true
 
 // #define PIN_TEST_14 14
 // #define PIN_TEST_15 15
@@ -146,14 +145,14 @@
 #if defined(OUTDOOR_TREE_WS2815)
 #define NUM_PIXELS  409     // for outside LEDs
 #elif defined(OUTDOOR_FENCE_WS2815)
-#define NUM_PIXELS  800     // for the fence
+#define NUM_PIXELS  1000     // for the fence
 #else
 #define NUM_PIXELS  591     // for the Christmas tree
 #endif  //  OUTDOOR_TREE_WS2815
 
 #endif  //  NUM_STRIPS > 1
 
-#define WS2815_PIN_BASE     2   // first GPIO of 16 used for parallel output
+#define WS2815_PIN_BASE     6   // (default 2) first GPIO of 16 used for parallel output
 
 #define _LOOPBACK_DEBUG_    // Enable LOOPBACK debug messages on USB
 #define _DDP_DEBUG_         // Enable DDP debug messages on USB

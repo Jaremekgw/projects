@@ -569,7 +569,7 @@ void pattern_calib200(uint32_t *buffer, uint32_t pixels, int dir) {
 
     for (i = 199; i < pixels; i += 200) {
         if (i < pixels) buffer[i] = color;
-        if (i + 1 < pixels) buffer[i] = color;
+        if (i + 1 < pixels) buffer[i + 1] = color;
     }
 }
 

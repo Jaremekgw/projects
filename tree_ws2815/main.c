@@ -66,9 +66,9 @@ int main() {
 
     // --- MCU Init ---
     stdio_init_all(); // Initialize the main control peripheral. Sets up UART/USB for logging
-    gpio_init(OE_PIN);
-    gpio_set_dir(OE_PIN, GPIO_OUT);
-    gpio_put(OE_PIN, OE_OFF);
+    // gpio_init(OE_PIN);
+    // gpio_set_dir(OE_PIN, GPIO_OUT);
+    // gpio_put(OE_PIN, OE_OFF);
     sleep_ms(2000);
     // sleep_ms(8000);
 
@@ -110,7 +110,7 @@ int main() {
     // gpio_set_dir(PIN_TEST_14, GPIO_OUT);
     // gpio_set_dir(PIN_TEST_15, GPIO_OUT);
  
-    gpio_put(OE_PIN, OE_ON);
+    // gpio_put(OE_PIN, OE_ON);
     init_start_strips();
 
     #ifndef OUTDOOR_TREE_WS2815

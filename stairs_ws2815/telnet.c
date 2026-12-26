@@ -82,7 +82,7 @@ uint8_t cli_buf_rx[CLI_BUF_RX_SIZE];
 
 
 void telnet_greeting(uint8_t sn, const uint8_t *client_ip) {
-    char msg[256];
+    char msg[320];
 
     snprintf(msg, sizeof(msg), cli_greeting, PROJECT_NAME, FW_VERSION,
         client_ip[0], client_ip[1], client_ip[2], client_ip[3]);

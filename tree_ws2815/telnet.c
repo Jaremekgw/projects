@@ -86,7 +86,7 @@ uint8_t cli_buf_rx[CLI_BUF_RX_SIZE];
  * 
  */
 void telnet_greeting(uint8_t sn, const uint8_t *client_ip) {
-    char msg[256];
+    char msg[320];
 
     snprintf(msg, sizeof(msg), cli_greeting, PROJECT_NAME, FW_VERSION,
         client_ip[0], client_ip[1], client_ip[2], client_ip[3]);
@@ -281,20 +281,20 @@ void cmd_config_set_dns(int sn, uint8_t *dns) {
             cli_flush(sn, err);
         }
     }
-    else if (strcmp(cmd, "on") == 0) {
-        char msg[32];
-        gpio_put(OE_PIN, OE_ON);
-        snprintf(msg, sizeof(msg),
-                    "Enable outputs\r\n");
-            cli_flush(sn, msg);
-    }
-    else if (strcmp(cmd, "off") == 0) {
-        char msg[32];
-        gpio_put(OE_PIN, OE_OFF);
-        snprintf(msg, sizeof(msg),
-                    "Disable outputs\r\n");
-            cli_flush(sn, msg);
-    }
+    // else if (strcmp(cmd, "on") == 0) {
+    //     char msg[32];
+    //     gpio_put(OE_PIN, OE_ON);
+    //     snprintf(msg, sizeof(msg),
+    //                 "Enable outputs\r\n");
+    //         cli_flush(sn, msg);
+    // }
+    // else if (strcmp(cmd, "off") == 0) {
+    //     char msg[32];
+    //     gpio_put(OE_PIN, OE_OFF);
+    //     snprintf(msg, sizeof(msg),
+    //                 "Disable outputs\r\n");
+    //         cli_flush(sn, msg);
+    // }
 
 
     else if (strcmp(cmd, "get") == 0) {
